@@ -38,6 +38,7 @@ Goûts d'Evan (novembre 2026), à respecter :
 - `assets/style.css` : les règles des composants sont préfixées `.desk` ou `.mob`, et une règle qui concerne les deux mises en page doit être écrite des deux côtés. Les keyframes d'origine ont le suffixe `-d` ou `-m` ; celles des blocs ajoutés ensuite (communs aux deux mises en page) n'en ont pas. Ne sont pas préfixés : le démarrage (`.fa-boot…`), les calques créés par le script (`.fa-fx`, `.fa-rip`), le décor créé par `sceneOn` (`.fa-birds`, `.fa-boat`, `.fa-jelly`, `.fa-cable`) et les règles `html[data-sky=…]`.
 - `assets/main.js` : tout le comportement, sans dépendance. Sections numérotées dans le fichier.
 - `assets/fonts.css`, `assets/writeup.css` : polices et styles du modèle de write-up.
+- `tp/index.html` : page cachée (non liée, `noindex`, absente du sitemap) de fiches pour le TP « Infrastructures réseaux sécurisées » : onglet « Le TP » et onglet « Cas 3 sites ». En français seulement, style à part (pas le décor du site). Exception assumée à la règle « aucune IP » : ce sont les IP privées de la maquette VirtualBox, pas une vraie infrastructure.
 - `_modeles/writeup.html` : modèle de page de write-up (contexte, schéma, étapes, galères, bilan). Le dossier commence par `_`, donc GitHub Pages ne le publie pas.
 
 ## Page, de haut en bas

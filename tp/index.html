@@ -1,0 +1,1103 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>TP réseau sécurisé</title>
+<meta name="theme-color" content="#0b3a6e">
+<link rel="icon" type="image/svg+xml" href="/assets/favicon.svg">
+<link rel="stylesheet" href="/assets/fonts.css">
+<style>
+:root{--ink:#0c2742;--mute:#4d6680;--line:#c9dcec;--bg:#eef5fb;--card:#fbfdff;--blue:#1767c2;--deep:#0b3a6e;--code:#0d2238;--codeink:#e4eefa;--ok:#1d7a4a;--warn:#9a5a00;--warnbg:#fff4df}
+*{box-sizing:border-box}
+html{scroll-padding-top:118px}
+body{margin:0;font-family:'Source Sans 3','Trebuchet MS',sans-serif;font-size:17px;line-height:1.5;color:var(--ink);background:var(--bg)}
+a{color:var(--blue)}
+header{position:sticky;top:0;z-index:5;background:var(--deep);color:#fff;padding:12px 20px 0}
+.top{max-width:1040px;margin:0 auto;display:flex;align-items:baseline;gap:16px;flex-wrap:wrap}
+.top h1{font-weight:300;font-size:24px;margin:0}
+.top p{margin:0;color:#b9d3ee;font-size:15px}
+.tabs{max-width:1040px;margin:10px auto 0;display:flex;gap:4px}
+.tabs button{font:inherit;font-weight:500;font-size:16px;color:#cfe2f6;background:transparent;border:0;border-radius:8px 8px 0 0;padding:8px 18px;cursor:pointer}
+.tabs button[aria-selected=true]{background:var(--bg);color:var(--ink)}
+.tabs button:focus-visible,.toc a:focus-visible,.cp:focus-visible{outline:3px solid #ffb300;outline-offset:2px}
+main{max-width:1040px;margin:0 auto;padding:18px 20px 80px}
+.toc{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 22px}
+.toc a{font-size:14px;text-decoration:none;color:var(--ink);background:var(--card);border:1px solid var(--line);border-radius:6px;padding:3px 9px}
+.toc a:hover{border-color:var(--blue)}
+section{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:6px 24px 18px;margin:0 0 18px}
+h2{font-weight:500;font-size:24px;margin:16px 0 8px;color:var(--deep)}
+h3{font-weight:700;font-size:15px;text-transform:none;margin:16px 0 6px;color:var(--mute)}
+p,ul,ol{margin:6px 0}
+li{margin:2px 0}
+code{font-family:ui-monospace,Consolas,'Courier New',monospace;font-size:.92em;background:#e2edf7;border-radius:4px;padding:1px 5px}
+.blk{position:relative;margin:8px 0}
+pre{margin:0;background:var(--code);color:var(--codeink);border-radius:8px;padding:12px 14px;overflow-x:auto;font-size:14.5px;line-height:1.45}
+pre code{background:none;padding:0;font-size:inherit;color:inherit}
+.cp{position:absolute;top:6px;right:6px;font:inherit;font-size:13px;color:#cfe2f6;background:#1d3a58;border:1px solid #2f5379;border-radius:6px;padding:2px 10px;cursor:pointer}
+.cp:hover{background:#27496d}
+.oral{border-left:4px solid var(--blue);background:#e6f0fb;padding:8px 12px;border-radius:0 8px 8px 0;margin:10px 0}
+.oral b{color:var(--deep)}
+.warn{border-left:4px solid var(--warn);background:var(--warnbg);padding:8px 12px;border-radius:0 8px 8px 0;margin:10px 0}
+table{border-collapse:collapse;width:100%;margin:8px 0;font-size:15.5px}
+th,td{border:1px solid var(--line);padding:5px 9px;text-align:left;vertical-align:top}
+th{background:#e2edf7;font-weight:500}
+.tw{overflow-x:auto}
+.pane[hidden]{display:none}
+.note{color:var(--mute);font-size:15px}
+@media (max-width:640px){html{scroll-padding-top:104px}.top p{display:none}body{font-size:16px}section{padding:4px 14px 14px}header{padding:10px 12px 0}main{padding:14px 10px 60px}.top h1{font-size:20px}pre{font-size:13.5px}}
+@media print{header,.toc,.cp{display:none}section{break-inside:avoid-page}.pane[hidden]{display:block}}
+</style>
+</head>
+<body>
+<header>
+<div class="top"><h1>TP réseau sécurisé</h1><p>VirtualBox, Debian, Shorewall. Remplacer les IP par celles du sujet.</p></div>
+<div class="tabs" role="tablist">
+<button role="tab" id="t-tp" aria-controls="tp" aria-selected="true">Le TP</button>
+<button role="tab" id="t-cas" aria-controls="cas" aria-selected="false">Cas 3 sites</button>
+</div>
+</header>
+<main>
+
+<!-- ===================== ONGLET 1 : LE TP ===================== -->
+<div class="pane" id="tp" role="tabpanel" aria-labelledby="t-tp">
+<nav class="toc">
+<a href="#plan">Plan</a><a href="#modele">VM modèle</a><a href="#clone">Cloner</a><a href="#pf">Parefeu</a><a href="#shore">Shorewall</a><a href="#alice">alice</a><a href="#web">serveurweb + DNAT</a><a href="#vpn">OpenVPN</a><a href="#vlan">VLAN</a><a href="#squid">Proxy Squid</a><a href="#dhcp">DHCP</a><a href="#nfs">NFS</a><a href="#mail">Relais mail</a><a href="#munin">Munin</a><a href="#nagios">Nagios</a><a href="#ast">Asterisk</a><a href="#ssh">SSH par clé</a><a href="#depan">Dépanner</a><a href="#err">Erreurs</a><a href="#ports">Ports</a><a href="#oral">Oral</a>
+</nav>
+
+<section id="plan">
+<h2>Plan de la maquette</h2>
+<div class="tw"><table>
+<tr><th>Machine</th><th>Réseau VirtualBox</th><th>IP</th><th>Rôle</th></tr>
+<tr><td>parefeu</td><td>Carte 1 NAT, carte 2 interne <code>local</code>, carte 3 interne <code>dmz</code></td><td>enp0s3 DHCP, enp0s8 192.168.12.250/24, enp0s9 172.31.250.250/16</td><td>Shorewall, SNAT, DNAT</td></tr>
+<tr><td>alice</td><td>local</td><td>DHCP (.10), avant fixe .12</td><td>Poste client</td></tr>
+<tr><td>dhcp</td><td>local</td><td>192.168.12.251/24</td><td>isc-dhcp-server</td></tr>
+<tr><td>nfs</td><td>local</td><td>192.168.12.252/24</td><td>Partage NFS</td></tr>
+<tr><td>supervision</td><td>local</td><td>192.168.12.254/24</td><td>Munin, Nagios</td></tr>
+<tr><td>serveurweb</td><td>dmz</td><td>172.31.40.40/16</td><td>Apache</td></tr>
+<tr><td>vpn</td><td>dmz</td><td>172.31.50.50/16</td><td>OpenVPN (tunnel 10.50.8.0/24)</td></tr>
+<tr><td>proxyweb</td><td>dmz</td><td>172.31.60.60/16</td><td>Squid 3128</td></tr>
+<tr><td>dmzmail</td><td>dmz</td><td>172.31.70.70/16</td><td>Postfix, Amavis, ClamAV</td></tr>
+<tr><td>asterisk</td><td>dmz</td><td>172.31.80.80/16</td><td>VoIP</td></tr>
+</table></div>
+<h3>Redirections VirtualBox (parefeu, carte 1 NAT, Avancé, Redirection de ports)</h3>
+<div class="tw"><table>
+<tr><th>Proto</th><th>Hôte → invité</th><th>Sert à</th></tr>
+<tr><td>TCP</td><td>2201 → 22</td><td>SSH du parefeu</td></tr>
+<tr><td>TCP</td><td>80 → 80</td><td>Site de serveurweb (DNAT)</td></tr>
+<tr><td>TCP</td><td>2203 → 2203</td><td>SSH serveurweb (DNAT)</td></tr>
+<tr><td>TCP</td><td>2204 → 2204</td><td>SSH vpn (DNAT)</td></tr>
+<tr><td>TCP</td><td>25 → 25</td><td>Mails vers dmzmail (DNAT)</td></tr>
+<tr><td>UDP</td><td>1194 → 1194</td><td>OpenVPN depuis Windows (DNAT)</td></tr>
+</table></div>
+<p>Chaque DNAT venant de net = <b>une règle Shorewall + une redirection VirtualBox</b>.</p>
+<h3>Ordre conseillé</h3>
+<p>modèle, parefeu, Shorewall, alice, serveurweb, puis le reste. Faire un <b>instantané</b> de chaque VM qui marche avant de passer à la suivante.</p>
+</section>
+
+<section id="modele">
+<h2>1. VM modèle Debian</h2>
+<div class="oral"><b>À l'oral :</b> je pars d'une Debian minimale que je clone pour chaque machine : même base partout, gain de temps.</div>
+<ul>
+<li>VirtualBox, Nouvelle : ISO netinst, cocher <b>« Passer l'installation sans surveillance »</b>. 2 Go RAM, 1 CPU, 20 Go, carte 1 NAT.</li>
+<li>Installation : <b>Install</b> (texte), domaine vide, root <code>root</code>, utilisateur <code>evan</code>, partition unique.</li>
+<li>Logiciels : décocher bureau et GNOME, cocher <b>serveur SSH</b> et <b>utilitaires usuels</b>. GRUB sur /dev/sda.</li>
+</ul>
+<h3>En root (su -)</h3>
+<pre><code>apt update && apt full-upgrade -y
+apt install -y sudo mc ncdu net-tools btop vim tcpdump
+echo 'evan ALL=(ALL) NOPASSWD: ALL' > /etc/sudoers.d/admin</code></pre>
+<h3>/etc/network/interfaces (allow-hotplug devient auto, pas d'IPv6)</h3>
+<pre><code>auto lo
+iface lo inet loopback
+
+auto enp0s3
+iface enp0s3 inet dhcp</code></pre>
+<h3>Bonus : paquets du TP en cache (pas installés)</h3>
+<pre><code>apt install --download-only -y shorewall openvpn easy-rsa squid apache2-utils \
+ isc-dhcp-server isc-dhcp-relay nfs-kernel-server nfs-common postfix amavisd-new \
+ clamav-daemon munin munin-node apache2 nagios4 nagios-nrpe-server vlan strongswan-swanctl charon-systemd
+ls /var/cache/apt/archives | wc -l     # jamais de apt clean ensuite
+poweroff</code></pre>
+<p>Puis <b>Instantané</b> « propre ». Transport : Fichier, Exporter un appareil virtuel (.ova), et Importer sur l'autre PC avec de nouvelles MAC.</p>
+<h3>Si un bureau graphique s'est installé</h3>
+<pre><code>systemctl set-default multi-user.target
+reboot</code></pre>
+<div class="tw"><table><tr><th>Je vérifie que</th><th>Commande</th><th>Ça prouve</th></tr>
+<tr><td>sudo marche</td><td><code>sudo whoami</code></td><td>root</td></tr>
+<tr><td>La VM a du réseau</td><td><code>ping -c 3 deb.debian.org</code></td><td>NAT et DNS OK</td></tr></table></div>
+</section>
+
+<section id="clone">
+<h2>2. Cloner une machine</h2>
+<div class="oral"><b>À l'oral :</b> chaque serveur a une IP fixe, sa passerelle est le parefeu, côté LAN ou côté DMZ.</div>
+<ol>
+<li>Clic droit sur le modèle, Cloner, <b>clone intégral</b>, <b>générer de nouvelles adresses MAC</b>.</li>
+<li>Carte 1 : <b>Réseau interne</b>, nom <code>local</code> ou <code>dmz</code> (exactement le même que sur le parefeu).</li>
+</ol>
+<pre><code>vi /etc/hostname           # nom de la VM
+vi /etc/hosts              # ligne 127.0.1.1 nom
+vi /etc/network/interfaces
+vi /etc/resolv.conf        # nameserver 10.10.0.1 (DNS école) ou celui du sujet
+reboot</code></pre>
+<h3>interfaces, machine en DMZ</h3>
+<pre><code>auto lo
+iface lo inet loopback
+
+auto enp0s3
+iface enp0s3 inet static
+    address 172.31.40.40/16
+    gateway 172.31.250.250</code></pre>
+<h3>interfaces, machine dans le LAN</h3>
+<pre><code>auto enp0s3
+iface enp0s3 inet static
+    address 192.168.12.251/24
+    gateway 192.168.12.250</code></pre>
+<div class="warn">Une machine du LAN n'a plus d'accès direct une fois le proxy en place (étape 8) : il faut le proxy dans <code>/root/.bashrc</code> pour <code>apt</code>. En DMZ, pas de proxy.</div>
+<div class="tw"><table><tr><th>Je vérifie que</th><th>Commande</th><th>Ça prouve</th></tr>
+<tr><td>Nom</td><td><code>hostname</code></td><td>nouveau nom</td></tr>
+<tr><td>IP</td><td><code>ip a</code></td><td>bonne IP, state UP</td></tr>
+<tr><td>Passerelle</td><td><code>ip r</code></td><td>default via le parefeu</td></tr>
+<tr><td>Lien</td><td><code>ping -c 3 IP_parefeu</code></td><td>adressage OK</td></tr>
+<tr><td>DNS</td><td><code>host deb.debian.org</code></td><td>résolution OK</td></tr>
+<tr><td>Tout</td><td><code>apt update</code></td><td>DNS + HTTP + routage + SNAT</td></tr></table></div>
+</section>
+
+<section id="pf">
+<h2>3. Parefeu : 3 cartes</h2>
+<div class="oral"><b>À l'oral :</b> le parefeu a trois pattes, Internet, LAN et DMZ. Tout passe par lui, donc il peut tout filtrer.</div>
+<p>Carte 1 NAT, carte 2 interne <code>local</code>, carte 3 interne <code>dmz</code>. Redirection TCP 2201 → 22.</p>
+<pre><code>auto lo
+iface lo inet loopback
+
+auto enp0s3
+iface enp0s3 inet dhcp
+
+auto enp0s8
+iface enp0s8 inet static
+    address 192.168.12.250/24
+
+auto enp0s9
+iface enp0s9 inet static
+    address 172.31.250.250/16</code></pre>
+<pre><code>systemctl restart networking
+ip a</code></pre>
+<div class="tw"><table><tr><th>Je vérifie que</th><th>Commande</th><th>Ça prouve</th></tr>
+<tr><td>3 cartes montées</td><td><code>ip a</code></td><td>3 cartes UP avec leur IP</td></tr>
+<tr><td>Sortie Internet</td><td><code>ping -c 3 deb.debian.org</code></td><td>carte NAT OK</td></tr>
+<tr><td>SSH depuis Windows</td><td><code>ssh -p 2201 evan@127.0.0.1</code></td><td>redirection OK</td></tr></table></div>
+</section>
+
+<section id="shore">
+<h2>4. Shorewall</h2>
+<div class="oral"><b>À l'oral :</b> Shorewall raisonne en zones. La policy refuse par défaut, rules ouvre seulement le nécessaire (moindre privilège), snat fait sortir LAN et DMZ avec l'IP du parefeu. Pare-feu stateful : les réponses passent toutes seules.</div>
+<pre><code>apt install shorewall
+vi /etc/default/shorewall          # startup=1
+cd /usr/share/doc/shorewall/examples/three-interfaces/
+cp zones interfaces policy rules snat /etc/shorewall/
+cd /etc/shorewall</code></pre>
+<ul>
+<li><code>zones</code>, <code>policy</code> : ne rien changer.</li>
+<li><code>interfaces</code> : eth0, eth1, eth2 deviennent enp0s3 (net), enp0s8 (loc), enp0s9 (dmz).</li>
+<li><code>shorewall.conf</code> : <code>IP_FORWARDING=On</code> et <code>DISABLE_IPV6=Yes</code>.</li>
+</ul>
+<h3>snat (commenter les lignes de l'exemple)</h3>
+<pre><code>MASQUERADE   192.168.12.0/24,172.31.0.0/16   enp0s3</code></pre>
+<h3>rules complet (sous ?SECTION NEW)</h3>
+<pre><code>SSH(ACCEPT)   net   $FW                              # SSH vers le parefeu
+Ping(ACCEPT)  dmz   net
+DNS(ACCEPT)   dmz   net
+HTTP(ACCEPT)  $FW   net                              # apt du parefeu
+HTTP(ACCEPT)  dmz   net                              # apt de la DMZ
+HTTPS(ACCEPT) dmz   net                              # sites https via Squid
+DNAT          net   dmz:172.31.40.40         tcp 80      # site web
+DNAT          net   dmz:172.31.40.40:22      tcp 2203    # SSH serveurweb
+DNAT          net   dmz:172.31.50.50:22      tcp 2204    # SSH vpn
+SSH(ACCEPT)   loc   dmz                              # alice vers la DMZ
+ACCEPT        loc   dmz                      udp 1194    # alice vers OpenVPN
+DNAT          net   dmz:172.31.50.50         udp 1194    # Windows vers OpenVPN
+DNAT          loc   dmz:172.31.60.60:3128    tcp 8080    # LAN vers Squid
+DNAT          net   dmz:172.31.70.70         tcp 25      # mails entrants
+ACCEPT        loc:192.168.12.254   dmz       tcp 4949    # Munin vers DMZ
+ACCEPT        loc:192.168.12.254   $FW       tcp 4949    # Munin vers parefeu</code></pre>
+<div class="warn">Première fois : <code>shorewall safe-start</code> (annule si on perd le SSH). Après chaque modif : <code>shorewall check</code> puis restart.</div>
+<pre><code>shorewall check
+systemctl restart shorewall
+systemctl enable shorewall
+shorewall show log          # paquets refusés</code></pre>
+<div class="tw"><table><tr><th>Je vérifie que</th><th>Commande</th><th>Ça prouve</th></tr>
+<tr><td>Config valide</td><td><code>shorewall check</code></td><td>aucune erreur</td></tr>
+<tr><td>Service actif</td><td><code>systemctl status shorewall</code></td><td>active</td></tr>
+<tr><td>Routage activé</td><td><code>cat /proc/sys/net/ipv4/ip_forward</code></td><td>1</td></tr>
+<tr><td>SNAT en place</td><td><code>iptables -t nat -nL</code></td><td>ligne MASQUERADE</td></tr>
+<tr><td>Pas coupé</td><td><code>ssh -p 2201 evan@127.0.0.1</code></td><td>règle SSH net $FW OK</td></tr></table></div>
+</section>
+
+<section id="alice">
+<h2>5. Poste alice</h2>
+<div class="oral"><b>À l'oral :</b> alice est dans le LAN, elle sort grâce au SNAT : le parefeu remplace son IP privée par la sienne et note la connexion dans sa table de sessions.</div>
+<pre><code>auto enp0s3
+iface enp0s3 inet static
+    address 192.168.12.12/24
+    gateway 192.168.12.250</code></pre>
+<h3>Depuis Windows (rebond par le parefeu)</h3>
+<pre><code>ssh -A -p 2201 evan@127.0.0.1
+ssh evan@192.168.12.12</code></pre>
+<div class="tw"><table><tr><th>Je vérifie que</th><th>Commande</th><th>Ça prouve</th></tr>
+<tr><td>Je joins le parefeu</td><td><code>ping -c 3 192.168.12.250</code></td><td>LAN OK</td></tr>
+<tr><td>Accès Internet</td><td><code>apt update</code></td><td>routage + SNAT</td></tr></table></div>
+</section>
+
+<section id="web">
+<h2>6. serveurweb en DMZ + DNAT</h2>
+<div class="oral"><b>À l'oral :</b> le serveur web est en DMZ : s'il est piraté, l'attaquant reste en DMZ, pas dans le LAN. Le DNAT change la destination : le port 80 du parefeu part vers 172.31.40.40.</div>
+<p>Clone <code>serveurweb</code>, réseau dmz, 172.31.40.40/16, gateway 172.31.250.250, <code>nameserver 10.10.0.1</code>.</p>
+<pre><code>apt install apache2</code></pre>
+<p>VirtualBox : TCP 80 → 80, TCP 2203 → 2203. Shorewall : les deux DNAT du récap.</p>
+<p>Machine <b>vpn</b> pareil : 172.31.50.50/16, SSH par DNAT 2204.</p>
+<div class="tw"><table><tr><th>Je vérifie que</th><th>Commande</th><th>Ça prouve</th></tr>
+<tr><td>DMZ sort</td><td><code>apt update</code> sur serveurweb</td><td>règles dmz net OK</td></tr>
+<tr><td>DNAT web</td><td><code>http://127.0.0.1</code> dans Windows</td><td>page Apache</td></tr>
+<tr><td>DNAT SSH</td><td><code>ssh -p 2203 evan@127.0.0.1</code></td><td>connecté à serveurweb</td></tr>
+<tr><td>DMZ ne voit pas le LAN</td><td><code>ping 192.168.12.12</code> depuis serveurweb</td><td>refusé : DMZ vers LAN interdit</td></tr></table></div>
+</section>
+
+<section id="vpn">
+<h2>7. OpenVPN</h2>
+<div class="oral"><b>À l'oral :</b> tunnel chiffré en TLS avec certificats, un par client, UDP 1194. Dans le tunnel le trafic est en clair, sur la carte réseau il est illisible.</div>
+<h3>Serveur (vpn), certificats avec easy-rsa (tuto stdrocks)</h3>
+<pre><code>apt install openvpn easy-rsa
+cd /etc/openvpn
+/usr/share/easy-rsa/easyrsa init-pki
+/usr/share/easy-rsa/easyrsa build-ca nopass
+/usr/share/easy-rsa/easyrsa build-server-full server nopass
+/usr/share/easy-rsa/easyrsa build-client-full client01 nopass
+/usr/share/easy-rsa/easyrsa gen-dh</code></pre>
+<h3>/etc/openvpn/server.conf</h3>
+<pre><code>port 1194
+proto udp
+dev tun
+ca   /etc/openvpn/pki/ca.crt
+cert /etc/openvpn/pki/issued/server.crt
+key  /etc/openvpn/pki/private/server.key
+dh   /etc/openvpn/pki/dh.pem
+server 10.50.8.0 255.255.255.0
+ifconfig-pool-persist ipp.txt
+keepalive 10 120
+persist-key
+persist-tun
+push "dhcp-option DNS 10.10.0.1"
+status /var/log/openvpn-status.log
+verb 3</code></pre>
+<pre><code>systemctl restart openvpn@server
+systemctl enable openvpn@server</code></pre>
+<div class="warn">Pas de <code>push "route 192.168.12.0..."</code> ni <code>172.31.0.0</code> : alice est déjà dans ces réseaux, ces routes cassent le tunnel.</div>
+<h3>Copier les certificats vers alice</h3>
+<pre><code># sur vpn
+mkdir ~/client01
+sudo cp /etc/openvpn/pki/ca.crt /etc/openvpn/pki/issued/client01.crt /etc/openvpn/pki/private/client01.key ~/client01/
+sudo chown -R evan: ~/client01          # sinon scp : Permission denied
+# sur alice
+sudo apt install openvpn
+scp -r evan@172.31.50.50:client01 ~/
+sudo cp ~/client01/* /etc/openvpn/client/</code></pre>
+<h3>/etc/openvpn/client/client.conf (alice)</h3>
+<pre><code>client
+dev tun
+proto udp
+remote 172.31.50.50 1194
+resolv-retry infinite
+nobind
+persist-tun
+remote-cert-tls server
+ca ca.crt
+cert client01.crt
+key client01.key
+verb 3</code></pre>
+<pre><code>cd /etc/openvpn/client && sudo openvpn --config client.conf</code></pre>
+<h3>Client Windows (client02)</h3>
+<pre><code># sur vpn, en root
+cd /etc/openvpn
+/usr/share/easy-rsa/easyrsa build-client-full client02 nopass
+mkdir /home/evan/client02
+cp pki/ca.crt pki/issued/client02.crt pki/private/client02.key /home/evan/client02/
+chown -R evan: /home/evan/client02</code></pre>
+<pre><code># PowerShell Windows
+scp -P 2204 -r evan@127.0.0.1:client02 $env:USERPROFILE\OpenVPN\config\
+notepad $env:USERPROFILE\OpenVPN\config\client02\client02.ovpn</code></pre>
+<pre><code>client
+dev tun
+proto udp
+remote 127.0.0.1 1194
+resolv-retry infinite
+nobind
+persist-tun
+disable-dco
+remote-cert-tls server
+ca ca.crt
+cert client02.crt
+key client02.key
+verb 3</code></pre>
+<p>Parefeu : redirection VirtualBox <b>UDP</b> 1194 et <code>DNAT net dmz:172.31.50.50 udp 1194</code>. <code>disable-dco</code> : le pilote Windows gère mal 127.0.0.1.</p>
+<div class="tw"><table><tr><th>Je vérifie que</th><th>Commande</th><th>Ça prouve</th></tr>
+<tr><td>Tunnel monté</td><td>client</td><td>Initialization Sequence Completed</td></tr>
+<tr><td>IP tunnel</td><td><code>ip a show tun0</code></td><td>10.50.8.x</td></tr>
+<tr><td>Serveur joignable</td><td><code>ping 10.50.8.1</code></td><td>VPN OK</td></tr>
+<tr><td>Clients connectés</td><td><code>cat /var/log/openvpn-status.log</code></td><td>client01, client02</td></tr>
+<tr><td>Clair dans le tunnel</td><td><code>tcpdump -ni tun0</code></td><td>on voit le ping</td></tr>
+<tr><td>Chiffré sur le câble</td><td><code>tcpdump -ni enp0s3 udp port 1194</code></td><td>UDP illisible</td></tr></table></div>
+</section>
+
+<section id="vlan">
+<h2>8. VLAN sur alice</h2>
+<div class="oral"><b>À l'oral :</b> un VLAN sépare des réseaux sur le même câble avec une étiquette 802.1Q. Port access = 1 VLAN non étiqueté, trunk = plusieurs VLAN étiquetés. On passe d'un VLAN à l'autre par un routeur ou un pare-feu, donc on filtre.</div>
+<pre><code>apt install vlan
+echo 8021q >> /etc/modules
+modprobe 8021q</code></pre>
+<pre><code>auto vlan5
+iface vlan5 inet static
+    address 192.168.3.13/24
+    vlan-raw-device enp0s3</code></pre>
+<div class="tw"><table><tr><th>Je vérifie que</th><th>Commande</th><th>Ça prouve</th></tr>
+<tr><td>Interface VLAN</td><td><code>ip -d link show vlan5</code></td><td>vlan id 5</td></tr>
+<tr><td>Trames taguées</td><td>Wireshark (ou <code>tcpdump -eni enp0s3 vlan</code>)</td><td>tag 802.1Q, VLAN 5</td></tr></table></div>
+</section>
+
+<section id="squid">
+<h2>9. Proxy Squid avec authentification</h2>
+<div class="oral"><b>À l'oral :</b> le LAN ne sort plus directement, il passe par le proxy en DMZ, qui authentifie, journalise et filtre. Le DNAT ne change que la destination, Squid voit toujours l'IP d'alice.</div>
+<p>Clone <code>proxyweb</code>, dmz, 172.31.60.60/16.</p>
+<pre><code>apt install squid apache2-utils
+touch /etc/squid/users
+chown root:proxy /etc/squid/users
+chmod 640 /etc/squid/users
+htpasswd /etc/squid/users evan
+vi /etc/squid/squid.conf</code></pre>
+<h3>squid.conf (lignes ~694 décommentées, puis avant http_access deny all)</h3>
+<pre><code>auth_param basic program /usr/lib/squid/basic_ncsa_auth /etc/squid/users
+auth_param basic children 5 startup=5 idle=1
+auth_param basic realm Squid proxy-caching web server
+auth_param basic credentialsttl 2 hours
+
+acl MonReseau src 192.168.12.0/24
+acl Utilisateurs proxy_auth REQUIRED
+http_access allow localhost Utilisateurs
+http_access allow MonReseau Utilisateurs</code></pre>
+<pre><code>systemctl restart squid</code></pre>
+<h3>Parefeu : couper le LAN d'Internet</h3>
+<pre><code># policy : commenter   loc   net   ACCEPT
+# rules :
+DNAT   loc   dmz:172.31.60.60:3128   tcp   8080</code></pre>
+<h3>Machines du LAN : fin de /root/.bashrc, puis source /root/.bashrc</h3>
+<pre><code>export http_proxy="http://evan:motdepasse@192.168.12.250:8080/"
+export https_proxy="http://evan:motdepasse@192.168.12.250:8080/"</code></pre>
+<p>Firefox sur alice : proxy <code>192.168.12.250</code> port <code>8080</code>, aussi pour HTTPS, et <code>192.168.12.0/24</code> dans « Pas de proxy pour ».</p>
+<div class="tw"><table><tr><th>Je vérifie que</th><th>Commande</th><th>Ça prouve</th></tr>
+<tr><td>LAN coupé</td><td><code>ping 8.8.8.8</code> sur alice</td><td>échoue : plus d'accès direct</td></tr>
+<tr><td>Proxy marche</td><td><code>curl -x http://192.168.12.250:8080 -U evan http://example.com</code></td><td>page reçue</td></tr>
+<tr><td>Sans login refusé</td><td><code>curl -x http://192.168.12.250:8080 http://example.com</code></td><td>407</td></tr>
+<tr><td>Journalisation</td><td><code>tail -f /var/log/squid/access.log</code></td><td>qui va où</td></tr></table></div>
+</section>
+
+<section id="dhcp">
+<h2>10. Serveur DHCP</h2>
+<div class="oral"><b>À l'oral :</b> le DHCP donne IP, passerelle et DNS aux postes. Les serveurs restent en IP fixe hors plage. DORA : Discover, Offer, Request, Ack, en UDP 67/68. Les broadcasts ne traversent pas les VLAN : sinon relais DHCP.</div>
+<p>Clone <code>dhcp</code>, local, 192.168.12.251/24, proxy dans .bashrc.</p>
+<pre><code>apt install isc-dhcp-server
+vi /etc/default/isc-dhcp-server     # INTERFACESv4="enp0s3"
+vi /etc/dhcp/dhcpd.conf</code></pre>
+<pre><code>option domain-name "3il.lan";
+option domain-name-servers 10.10.0.1;
+default-lease-time 600;
+max-lease-time 7200;
+authoritative;
+
+subnet 192.168.12.0 netmask 255.255.255.0 {
+    range 192.168.12.10 192.168.12.200;
+    option routers 192.168.12.250;
+}</code></pre>
+<pre><code>systemctl restart isc-dhcp-server
+# alice : iface enp0s3 inet dhcp, puis systemctl restart networking</code></pre>
+<div class="tw"><table><tr><th>Je vérifie que</th><th>Commande</th><th>Ça prouve</th></tr>
+<tr><td>Serveur actif</td><td><code>systemctl status isc-dhcp-server</code></td><td>active (running)</td></tr>
+<tr><td>alice a une IP</td><td><code>ip a</code></td><td>192.168.12.10</td></tr>
+<tr><td>Bail vu côté serveur</td><td><code>cat /var/lib/dhcp/dhcpd.leases</code></td><td>MAC d'alice</td></tr>
+<tr><td>DORA</td><td><code>tcpdump -ni enp0s3 port 67 or port 68</code></td><td>4 paquets</td></tr></table></div>
+</section>
+
+<section id="nfs">
+<h2>11. Partage NFS</h2>
+<div class="oral"><b>À l'oral :</b> NFS partage un dossier, monté sur alice comme un disque local, port 2049. Pas de règle pare-feu : même réseau. root_squash : le root du client devient nobody sur le serveur.</div>
+<p>Clone <code>nfs</code>, local, 192.168.12.252/24.</p>
+<pre><code>apt install nfs-kernel-server
+mkdir -p /srv/nfs/partage
+chown nobody:nogroup /srv/nfs/partage
+chmod 777 /srv/nfs/partage
+echo '/srv/nfs/partage 192.168.12.0/24(rw,sync,no_subtree_check)' >> /etc/exports
+exportfs -ra
+systemctl restart nfs-kernel-server</code></pre>
+<h3>Sur alice</h3>
+<pre><code>apt install nfs-common
+mkdir /media/partage
+echo '192.168.12.252:/srv/nfs/partage /media/partage nfs defaults 0 0' >> /etc/fstab
+systemctl daemon-reload
+mount /media/partage</code></pre>
+<div class="tw"><table><tr><th>Je vérifie que</th><th>Commande</th><th>Ça prouve</th></tr>
+<tr><td>Partage publié</td><td><code>exportfs -v</code></td><td>dossier + réseau</td></tr>
+<tr><td>Monté</td><td><code>df -h | grep nfs</code></td><td>ligne 192.168.12.252</td></tr>
+<tr><td>Écriture</td><td><code>touch /media/partage/test</code> puis <code>ls -l</code> sur nfs</td><td>fichier visible</td></tr>
+<tr><td>Squash</td><td>fichier créé en root</td><td>nobody:nogroup côté serveur</td></tr>
+<tr><td>Permanent</td><td><code>reboot</code> puis <code>df -h</code></td><td>remonté seul</td></tr></table></div>
+</section>
+
+<section id="mail">
+<h2>12. Relais mail en DMZ</h2>
+<div class="oral"><b>À l'oral :</b> le relais en DMZ reçoit les mails d'Internet (DNAT 25), les fait scanner par Amavis + ClamAV (10024 puis retour 10025), puis les transmet. Le MX du domaine pointe vers lui.</div>
+<p>Clone <code>dmzmail</code>, dmz, 172.31.70.70/16.</p>
+<pre><code>apt install postfix clamav-daemon amavisd-new    # Postfix : Site Internet
+echo 'monlab.lan' > /etc/mailname
+vi /etc/amavis/conf.d/15-content_filter_mode      # décommenter les 2 lignes virus</code></pre>
+<h3>/etc/postfix/main.cf (fin)</h3>
+<pre><code>content_filter=smtp-amavis:[127.0.0.1]:10024</code></pre>
+<h3>/etc/postfix/master.cf (fin)</h3>
+<pre><code>smtp-amavis unix -    -    n    -    2 smtp
+    -o smtp_data_done_timeout=1200
+    -o smtp_send_xforward_command=yes
+    -o disable_dns_lookups=yes
+127.0.0.1:10025 inet n    -    n    -    - smtpd
+    -o content_filter=
+    -o local_recipient_maps=
+    -o relay_recipient_maps=
+    -o smtpd_restriction_classes=
+    -o smtpd_client_restrictions=
+    -o smtpd_helo_restrictions=
+    -o smtpd_sender_restrictions=
+    -o smtpd_recipient_restrictions=permit_mynetworks,reject
+    -o mynetworks=127.0.0.0/8
+    -o strict_rfc821_envelopes=yes
+    -o receive_override_options=no_milters</code></pre>
+<pre><code>usermod -aG amavis clamav
+systemctl restart clamav-daemon amavis postfix</code></pre>
+<div class="tw"><table><tr><th>Je vérifie que</th><th>Commande</th><th>Ça prouve</th></tr>
+<tr><td>SMTP répond</td><td><code>nc 172.31.70.70 25</code> depuis le parefeu</td><td>bannière 220</td></tr>
+<tr><td>DNAT 25</td><td><code>Test-NetConnection 127.0.0.1 -Port 25</code></td><td>TcpTestSucceeded True</td></tr>
+<tr><td>Ports Amavis</td><td><code>ss -tlnp | grep 1002</code></td><td>10024 et 10025</td></tr>
+<tr><td>Mail scanné</td><td><code>journalctl -f -u postfix@- -u amavis</code></td><td>Passed CLEAN</td></tr></table></div>
+</section>
+
+<section id="munin">
+<h2>13. Métrologie Munin</h2>
+<div class="oral"><b>À l'oral :</b> métrologie = mesurer dans le temps (graphes CPU, RAM, disque, réseau toutes les 5 min) pour voir venir une saturation. Supervision = savoir si c'est UP ou DOWN et alerter.</div>
+<p>Clone <code>supervision</code>, local, 192.168.12.254/24, proxy dans .bashrc.</p>
+<pre><code># nœuds (toutes les machines)
+apt install munin-node
+echo 'allow ^192\.168\.12\.254$' >> /etc/munin/munin-node.conf
+systemctl restart munin-node
+
+# maître (supervision)
+apt install munin apache2
+ln -s /etc/munin/apache24.conf /etc/apache2/conf-enabled/munin.conf
+vi /etc/munin/munin.conf
+systemctl restart apache2 munin
+sudo -u munin munin-cron</code></pre>
+<pre><code>[supervision]
+    address 127.0.0.1
+[alice]
+    address 192.168.12.10
+[serveurweb]
+    address 172.31.40.40
+[parefeu]
+    address 192.168.12.250</code></pre>
+<div class="warn">Si la page Munin dit Forbidden : dans <code>/etc/munin/apache24.conf</code> remplacer <code>Require local</code> par <code>Require all granted</code>.</div>
+<div class="tw"><table><tr><th>Je vérifie que</th><th>Commande</th><th>Ça prouve</th></tr>
+<tr><td>Nœud répond</td><td><code>nc IP_noeud 4949</code></td><td>bannière munin node</td></tr>
+<tr><td>Graphes</td><td><code>http://192.168.12.254/munin</code> depuis alice</td><td>une page par machine</td></tr></table></div>
+</section>
+
+<section id="nagios">
+<h2>14. Supervision Nagios</h2>
+<div class="oral"><b>À l'oral :</b> Nagios teste en continu hôtes et services et passe en OK, WARNING ou CRITICAL avec alerte. NRPE (5666) donne les mesures internes des serveurs (disque, charge).</div>
+<pre><code>apt install nagios4 nagios-nrpe-plugin
+a2enmod cgi auth_digest authz_groupfile
+htdigest -c /etc/nagios4/htdigest.users Nagios4 nagiosadmin
+vi /etc/nagios4/apache2.conf     # commenter Require ip, décommenter Require valid-user
+vi /etc/nagios4/cgi.cfg          # url_html_path=/nagios4  use_authentication=1
+mkdir -p /etc/nagios4/objects
+vi /etc/nagios4/objects/serveurs.cfg
+vi /etc/nagios4/nagios.cfg       # ajouter cfg_file=/etc/nagios4/objects/serveurs.cfg
+nagios4 -v /etc/nagios4/nagios.cfg
+systemctl restart nagios4 apache2</code></pre>
+<h3>serveurs.cfg</h3>
+<pre><code>define host {
+    use        linux-server
+    host_name  serveurweb
+    address    172.31.40.40
+}
+define host {
+    use        linux-server
+    host_name  alice
+    address    192.168.12.10
+}
+define hostgroup {
+    hostgroup_name  maquette
+    members         serveurweb,alice
+}
+define service {
+    use                  generic-service
+    host_name            serveurweb
+    service_description  HTTP
+    check_command        check_http
+}
+define service {
+    use                  generic-service
+    hostgroup_name       maquette
+    service_description  PING
+    check_command        check_ping!100.0,20%!500.0,60%
+}</code></pre>
+<p>Parefeu : <code>Ping(ACCEPT) loc:192.168.12.254 dmz</code> et <code>HTTP(ACCEPT) loc:192.168.12.254 dmz</code> pour superviser la DMZ.</p>
+<div class="tw"><table><tr><th>Je vérifie que</th><th>Commande</th><th>Ça prouve</th></tr>
+<tr><td>Config valide</td><td><code>nagios4 -v /etc/nagios4/nagios.cfg</code></td><td>Total Errors: 0</td></tr>
+<tr><td>Interface</td><td><code>http://192.168.12.254/nagios4</code></td><td>hôtes UP en vert</td></tr>
+<tr><td>Alerte</td><td>éteindre serveurweb</td><td>passe en DOWN / CRITICAL</td></tr></table></div>
+</section>
+
+<section id="ast">
+<h2>15. Asterisk (VoIP)</h2>
+<div class="oral"><b>À l'oral :</b> Asterisk = IPBX logiciel. SIP (5060) établit l'appel, RTP (UDP 10000 à 20000) transporte la voix. Dans une vraie archi : VLAN voix, QoS (latence &lt; 150 ms, gigue &lt; 30 ms, perte &lt; 1 %), téléphones en PoE.</div>
+<p>Clone <code>asterisk</code>, dmz, 172.31.80.80/16.</p>
+<div class="warn">Asterisk n'est plus dans les dépôts Debian stables. Vérifier d'abord <code>apt policy asterisk</code>. Sinon compilation (20 à 30 min).</div>
+<pre><code>apt install -y build-essential wget libncurses-dev libjansson-dev libxml2-dev libsqlite3-dev uuid-dev libedit-dev
+cd /usr/src
+wget https://downloads.asterisk.org/pub/telephony/asterisk/asterisk-22-current.tar.gz
+tar xzf asterisk-22-current.tar.gz && cd asterisk-22*/
+contrib/scripts/install_prereq install
+./configure && make -j2 && make install && make samples && make config
+systemctl start asterisk</code></pre>
+<h3>/etc/asterisk/pjsip.conf (à la fin, 2 postes)</h3>
+<pre><code>[transport-udp]
+type=transport
+protocol=udp
+bind=0.0.0.0
+
+[6001]
+type=endpoint
+context=interne
+disallow=all
+allow=ulaw
+auth=6001
+aors=6001
+[6001]
+type=auth
+auth_type=userpass
+username=6001
+password=tp6001
+[6001]
+type=aor
+max_contacts=1
+
+[6002]
+type=endpoint
+context=interne
+disallow=all
+allow=ulaw
+auth=6002
+aors=6002
+[6002]
+type=auth
+auth_type=userpass
+username=6002
+password=tp6002
+[6002]
+type=aor
+max_contacts=1</code></pre>
+<h3>/etc/asterisk/extensions.conf</h3>
+<pre><code>[interne]
+exten => _600X,1,Dial(PJSIP/${EXTEN},20)
+ same => n,Hangup()</code></pre>
+<pre><code>asterisk -rx "core reload"
+asterisk -rx "pjsip show endpoints"
+asterisk -rx "pjsip show contacts"</code></pre>
+<p>Softphone (Linphone, MicroSIP) : serveur = IP d'Asterisk, compte 6001. Parefeu si besoin : <code>ACCEPT loc dmz:172.31.80.80 udp 5060</code> et <code>ACCEPT loc dmz:172.31.80.80 udp 10000:20000</code>.</p>
+</section>
+
+<section id="ssh">
+<h2>16. SSH par clé depuis Windows</h2>
+<div class="oral"><b>À l'oral :</b> la clé publique est envoyée une fois sur le serveur (authorized_keys). À la connexion le serveur envoie un défi, le client le signe avec sa clé privée, le serveur vérifie avec la publique. Aucun mot de passe ne circule.</div>
+<pre><code>ssh-keygen -t ed25519
+type $env:USERPROFILE\.ssh\id_ed25519.pub | ssh -p 2201 evan@127.0.0.1 "mkdir -p ~/.ssh && cat >> ~/.ssh/authorized_keys"
+ssh -J evan@127.0.0.1:2201 evan@192.168.12.12     # rebond vers alice</code></pre>
+</section>
+
+<section id="depan">
+<h2>Dépanner, dans l'ordre</h2>
+<ol>
+<li>Lien : bon réseau interne VirtualBox, câble connecté, <code>ip a</code> state UP.</li>
+<li>IP et masque : <code>ip a</code>.</li>
+<li>Passerelle : <code>ip r</code>, default via le parefeu.</li>
+<li>Routage : <code>cat /proc/sys/net/ipv4/ip_forward</code> = 1 sur le parefeu.</li>
+<li>Filtrage : <code>shorewall check</code>, <code>shorewall show log</code>, règle dans <code>rules</code>.</li>
+<li>DNS : <code>cat /etc/resolv.conf</code>, <code>host deb.debian.org</code>.</li>
+<li>Service : <code>systemctl status X</code>, <code>journalctl -u X</code>, <code>ss -tulpn</code>.</li>
+<li>Paquets : <code>tcpdump -ni enp0s8 host 192.168.12.10</code> sur le parefeu pour voir où ça s'arrête.</li>
+</ol>
+</section>
+
+<section id="err">
+<h2>Erreurs déjà faites</h2>
+<ul>
+<li>Espace dans <code>/etc/exports</code> : <code>(rw, sync)</code> fait bad option list.</li>
+<li>Mauvaise IP : <code>.250</code> (parefeu) au lieu de <code>.252</code> (nfs). Faute de chemin <code>/srv/nsf</code>.</li>
+<li><code>http__proxy</code> (deux _) : le proxy n'est pas pris.</li>
+<li>OpenVPN client : lancer depuis <code>/etc/openvpn/client</code>, sinon il ne trouve pas les certificats.</li>
+<li>scp Permission denied : oublier le <code>chown evan:</code>.</li>
+<li>DNAT vers <code>loc:</code> au lieu de <code>dmz:</code>.</li>
+<li>Oublier la redirection VirtualBox (TCP ou <b>UDP</b>) en plus du DNAT.</li>
+<li>Pas de proxy pour 192.168.12.0/24 dans Firefox : Munin et Nagios injoignables.</li>
+<li>Nagios : <code>linux-server</code> (pas generic-host), <code>hostgroups</code> au pluriel dans un host, oublier <code>cfg_file</code>.</li>
+<li>Clone sans nouvelles MAC : deux VM se battent pour la même IP.</li>
+</ul>
+</section>
+
+<section id="ports">
+<h2>Ports à connaître</h2>
+<div class="tw"><table>
+<tr><th>Service</th><th>Port</th><th>Service</th><th>Port</th></tr>
+<tr><td>SSH</td><td>TCP 22</td><td>OpenVPN</td><td>UDP 1194</td></tr>
+<tr><td>DNS</td><td>UDP/TCP 53</td><td>IPsec IKE</td><td>UDP 500, 4500 + ESP</td></tr>
+<tr><td>HTTP / HTTPS</td><td>80 / 443</td><td>Squid</td><td>3128</td></tr>
+<tr><td>DHCP</td><td>UDP 67 / 68</td><td>NFS</td><td>2049</td></tr>
+<tr><td>SMTP / submission</td><td>25 / 587</td><td>Munin</td><td>4949</td></tr>
+<tr><td>IMAP / IMAPS</td><td>143 / 993</td><td>NRPE</td><td>5666</td></tr>
+<tr><td>POP3 / POP3S</td><td>110 / 995</td><td>SNMP</td><td>UDP 161</td></tr>
+<tr><td>SIP</td><td>5060</td><td>RTP</td><td>UDP 10000-20000</td></tr>
+<tr><td>Syslog</td><td>UDP 514</td><td>RADIUS</td><td>UDP 1812</td></tr>
+</table></div>
+</section>
+
+<section id="oral">
+<h2>Oral (30 min)</h2>
+<div class="tw"><table>
+<tr><th>Temps</th><th>Partie</th><th>Quoi dire</th></tr>
+<tr><td>2 min</td><td>Besoin</td><td>Ce que demande le sujet, en une phrase par besoin.</td></tr>
+<tr><td>5 min</td><td>Schéma</td><td>Parefeu 3 pattes, LAN, DMZ, qui est où et pourquoi.</td></tr>
+<tr><td>12 min</td><td>Ce que j'ai fait</td><td>Machine par machine : rôle, config clé, règle pare-feu.</td></tr>
+<tr><td>5 min</td><td>Tests</td><td>Montrer les commandes des tableaux, avec le résultat attendu.</td></tr>
+<tr><td>3 min</td><td>Problèmes</td><td>Une panne, comment je l'ai trouvée (ordre de dépannage), comment je l'ai réglée.</td></tr>
+<tr><td>3 min</td><td>Améliorations</td><td>2 pare-feux (défense en profondeur), SNMP v3, 802.1X + RADIUS, sauvegardes, logs centralisés.</td></tr>
+</table></div>
+<div class="oral"><b>Phrase clé sécurité :</b> refus par défaut, j'ouvre seulement le nécessaire ; DMZ vers LAN interdit ; tout ce qui est exposé est en DMZ ; le LAN sort par le proxy authentifié.</div>
+</section>
+</div>
+
+<!-- ===================== ONGLET 2 : CAS 3 SITES ===================== -->
+<div class="pane" id="cas" role="tabpanel" aria-labelledby="t-cas" hidden>
+<nav class="toc">
+<a href="#c-sujet">Sujet</a><a href="#c-adr">Adressage</a><a href="#c-vb">VirtualBox</a><a href="#c-pf">Parefeu Montpellier</a><a href="#c-shore">Shorewall</a><a href="#c-ipsec">IPsec</a><a href="#c-relay">Relais DHCP</a><a href="#c-dhcp">Serveur DHCP</a><a href="#c-client">Postes VLAN</a><a href="#c-voip">Téléphonie</a><a href="#c-sup">Supervision</a><a href="#c-tests">Tests</a><a href="#c-oral">Oral</a>
+</nav>
+
+<section id="c-sujet">
+<h2>Le cas</h2>
+<p>Entreprise sur 2 sites (Toulouse siège, Rodez) qui ouvre <b>Montpellier</b>. Montpellier : administratif, commerciaux, chefs de produit, téléphonie, Wi-Fi employés et invités. Les 3 sites sont reliés en <b>IPsec</b> (maillage). La téléphonie est centralisée sur l'Asterisk de Toulouse.</p>
+<div class="warn">Préparé à l'avance, pas encore testé en entier sur VirtualBox. Faire un instantané avant chaque grosse étape. Si l'IPsec bloque, ne pas y passer plus de 20 min : dire à l'oral ce qui est prévu et montrer le reste.</div>
+<h3>Maquette réduite (ce qu'on monte vraiment)</h3>
+<ul>
+<li><b>fw-mtp</b> : parefeu de Montpellier, détaillé (VLAN, relais DHCP, Wi-Fi invités isolé).</li>
+<li><b>fw-tls</b> : parefeu de Toulouse, simple (un LAN serveurs avec asterisk).</li>
+<li><b>fw-rod</b> : seulement si le temps le permet (même config que Toulouse).</li>
+<li><b>dhcp-mtp</b> (VLAN 99), <b>poste-admin</b> (VLAN 10), <b>poste-invite</b> (VLAN 60), <b>asterisk</b> (Toulouse).</li>
+</ul>
+</section>
+
+<section id="c-adr">
+<h2>Plan d'adressage</h2>
+<p>Règle : <b>2e octet = site</b>, <b>3e octet = VLAN</b>, passerelle en <b>.254</b>. Aucun chevauchement entre sites, sinon le routage IPsec est impossible.</p>
+<div class="tw"><table>
+<tr><th>Site</th><th>Plage</th></tr>
+<tr><td>Toulouse</td><td>10.1.0.0/16</td></tr>
+<tr><td>Rodez</td><td>10.2.0.0/16</td></tr>
+<tr><td>Montpellier</td><td>10.3.0.0/16</td></tr>
+<tr><td>« Internet » simulé entre les parefeux</td><td>203.0.113.0/24 (fw-tls .1, fw-rod .2, fw-mtp .3)</td></tr>
+</table></div>
+<h3>VLAN de Montpellier</h3>
+<div class="tw"><table>
+<tr><th>VLAN</th><th>Rôle</th><th>Réseau</th><th>Passerelle</th><th>DHCP</th></tr>
+<tr><td>10</td><td>Administratif</td><td>10.3.10.0/24</td><td>10.3.10.254</td><td>.10 à .110</td></tr>
+<tr><td>20</td><td>Commerciaux</td><td>10.3.20.0/24</td><td>10.3.20.254</td><td>.10 à .110</td></tr>
+<tr><td>30</td><td>Chefs de produit</td><td>10.3.30.0/24</td><td>10.3.30.254</td><td>.10 à .110</td></tr>
+<tr><td>40</td><td>Voix (téléphones)</td><td>10.3.40.0/24</td><td>10.3.40.254</td><td>.10 à .110</td></tr>
+<tr><td>50</td><td>Wi-Fi employés</td><td>10.3.50.0/24</td><td>10.3.50.254</td><td>.10 à .200</td></tr>
+<tr><td>60</td><td>Wi-Fi invités</td><td>10.3.60.0/24</td><td>10.3.60.254</td><td>.10 à .200</td></tr>
+<tr><td>99</td><td>Serveurs (DHCP, supervision)</td><td>10.3.99.0/24</td><td>10.3.99.254</td><td>IP fixes</td></tr>
+</table></div>
+<p>Toulouse : serveurs en 10.1.99.0/24, asterisk <code>10.1.99.20</code>, fw-tls <code>10.1.99.254</code>.</p>
+</section>
+
+<section id="c-vb">
+<h2>Réseaux VirtualBox</h2>
+<div class="tw"><table>
+<tr><th>VM</th><th>Carte 1</th><th>Carte 2</th><th>Carte 3</th></tr>
+<tr><td>fw-mtp</td><td>NAT (apt)</td><td>interne <code>wan</code></td><td>interne <code>mtp-lan</code> (trunk)</td></tr>
+<tr><td>fw-tls</td><td>NAT</td><td>interne <code>wan</code></td><td>interne <code>tls-lan</code></td></tr>
+<tr><td>fw-rod</td><td>NAT</td><td>interne <code>wan</code></td><td>interne <code>rod-lan</code></td></tr>
+<tr><td>dhcp-mtp, postes</td><td>interne <code>mtp-lan</code></td><td></td><td></td></tr>
+<tr><td>asterisk</td><td>interne <code>tls-lan</code></td><td></td><td></td></tr>
+</table></div>
+<p>Un réseau interne VirtualBox laisse passer les trames étiquetées : <code>mtp-lan</code> joue le rôle du switch, chaque VM se met dans son VLAN avec une sous-interface. Carte 3 de fw-mtp et cartes des postes : Avancé, <b>Mode promiscuité : Tout autoriser</b>.</p>
+</section>
+
+<section id="c-pf">
+<h2>Parefeu Montpellier (fw-mtp)</h2>
+<pre><code>apt install vlan shorewall strongswan-swanctl charon-systemd isc-dhcp-relay
+echo 8021q >> /etc/modules
+modprobe 8021q
+echo 'net.ipv4.ip_forward=1' > /etc/sysctl.d/99-routage.conf
+sysctl --system</code></pre>
+<h3>/etc/network/interfaces</h3>
+<pre><code>auto lo
+iface lo inet loopback
+
+auto enp0s3
+iface enp0s3 inet dhcp
+
+auto enp0s8
+iface enp0s8 inet static
+    address 203.0.113.3/24
+
+auto enp0s9
+iface enp0s9 inet manual
+
+auto enp0s9.10
+iface enp0s9.10 inet static
+    address 10.3.10.254/24
+
+auto enp0s9.20
+iface enp0s9.20 inet static
+    address 10.3.20.254/24
+
+auto enp0s9.30
+iface enp0s9.30 inet static
+    address 10.3.30.254/24
+
+auto enp0s9.40
+iface enp0s9.40 inet static
+    address 10.3.40.254/24
+
+auto enp0s9.50
+iface enp0s9.50 inet static
+    address 10.3.50.254/24
+
+auto enp0s9.60
+iface enp0s9.60 inet static
+    address 10.3.60.254/24
+
+auto enp0s9.99
+iface enp0s9.99 inet static
+    address 10.3.99.254/24</code></pre>
+<pre><code>systemctl restart networking
+ip -br a</code></pre>
+<p><b>fw-tls</b> : enp0s8 <code>203.0.113.1/24</code>, enp0s9 <code>10.1.99.254/24</code> (sans VLAN). <b>fw-rod</b> : <code>203.0.113.2/24</code> et <code>10.2.99.254/24</code>.</p>
+</section>
+
+<section id="c-shore">
+<h2>Shorewall (fw-mtp)</h2>
+<div class="oral"><b>À l'oral :</b> chaque groupe a sa zone. Les invités ne vont que sur Internet, ils ne voient ni les VLAN internes ni les autres sites. Le trafic vers Toulouse et Rodez passe chiffré dans IPsec.</div>
+<h3>zones</h3>
+<pre><code>fw    firewall
+net   ipv4
+wan   ipv4
+loc   ipv4
+inv   ipv4
+srv   ipv4
+vpn   ipsec</code></pre>
+<h3>interfaces</h3>
+<pre><code>?FORMAT 2
+net   enp0s3      dhcp,tcpflags,nosmurfs,routefilter
+wan   enp0s8      tcpflags,nosmurfs
+loc   enp0s9.10   dhcp
+loc   enp0s9.20   dhcp
+loc   enp0s9.30   dhcp
+loc   enp0s9.40   dhcp
+loc   enp0s9.50   dhcp
+inv   enp0s9.60   dhcp
+srv   enp0s9.99   dhcp</code></pre>
+<h3>hosts</h3>
+<pre><code>vpn   enp0s8:10.1.0.0/16,10.2.0.0/16   ipsec</code></pre>
+<h3>policy</h3>
+<pre><code>$FW   all   ACCEPT
+loc   net   ACCEPT
+loc   vpn   ACCEPT
+loc   srv   ACCEPT
+vpn   loc   ACCEPT
+vpn   srv   ACCEPT
+srv   all   ACCEPT
+inv   net   ACCEPT
+net   all   DROP    info
+wan   all   DROP    info
+all   all   REJECT  info</code></pre>
+<h3>rules</h3>
+<pre><code>?SECTION NEW
+SSH(ACCEPT)    net   $FW
+ACCEPT         wan   $FW   udp   500,4500       # IKE
+ACCEPT         wan   $FW   esp                  # ESP (protocole 50)
+Ping(ACCEPT)   wan   $FW
+ACCEPT         inv   $FW   udp   67             # relais DHCP pour les invités</code></pre>
+<h3>snat (seulement vers le vrai Internet, pas vers les autres sites)</h3>
+<pre><code>MASQUERADE   10.3.0.0/16   enp0s3</code></pre>
+<h3>shorewall.conf</h3>
+<pre><code>IP_FORWARDING=On
+DISABLE_IPV6=Yes</code></pre>
+<pre><code>shorewall check && systemctl restart shorewall</code></pre>
+<p>fw-tls : même chose avec <code>loc enp0s9</code> seul, <code>vpn enp0s8:10.2.0.0/16,10.3.0.0/16 ipsec</code>, <code>MASQUERADE 10.1.0.0/16 enp0s3</code>.</p>
+</section>
+
+<section id="c-ipsec">
+<h2>IPsec site à site (strongSwan)</h2>
+<div class="oral"><b>À l'oral :</b> IPsec en mode tunnel, couche 3. IKEv2 (UDP 500/4500) authentifie les 2 parefeux et négocie les clés, ESP chiffre les paquets. On chiffre seulement le trafic entre les réseaux des sites (local_ts, remote_ts). Maillage : chaque site a un tunnel vers chacun des deux autres.</div>
+<h3>fw-mtp : /etc/swanctl/conf.d/sites.conf</h3>
+<pre><code>connections {
+    mtp-tls {
+        version = 2
+        local_addrs  = 203.0.113.3
+        remote_addrs = 203.0.113.1
+        proposals = aes256-sha256-modp2048
+        local  { auth = psk  id = mtp }
+        remote { auth = psk  id = tls }
+        children {
+            net-tls {
+                local_ts  = 10.3.0.0/16
+                remote_ts = 10.1.0.0/16
+                esp_proposals = aes256-sha256
+                start_action = start
+            }
+        }
+    }
+    mtp-rod {
+        version = 2
+        local_addrs  = 203.0.113.3
+        remote_addrs = 203.0.113.2
+        proposals = aes256-sha256-modp2048
+        local  { auth = psk  id = mtp }
+        remote { auth = psk  id = rod }
+        children {
+            net-rod {
+                local_ts  = 10.3.0.0/16
+                remote_ts = 10.2.0.0/16
+                esp_proposals = aes256-sha256
+                start_action = start
+            }
+        }
+    }
+}
+secrets {
+    ike-tls { id-1 = mtp  id-2 = tls  secret = "cle-partagee-tls-mtp" }
+    ike-rod { id-1 = mtp  id-2 = rod  secret = "cle-partagee-rod-mtp" }
+}</code></pre>
+<h3>fw-tls : /etc/swanctl/conf.d/sites.conf</h3>
+<pre><code>connections {
+    tls-mtp {
+        version = 2
+        local_addrs  = 203.0.113.1
+        remote_addrs = 203.0.113.3
+        proposals = aes256-sha256-modp2048
+        local  { auth = psk  id = tls }
+        remote { auth = psk  id = mtp }
+        children {
+            net-mtp {
+                local_ts  = 10.1.0.0/16
+                remote_ts = 10.3.0.0/16
+                esp_proposals = aes256-sha256
+                start_action = start
+            }
+        }
+    }
+}
+secrets {
+    ike-mtp { id-1 = tls  id-2 = mtp  secret = "cle-partagee-tls-mtp" }
+}</code></pre>
+<p>Même clé des deux côtés, ids inversés. Pour Rodez, recopier en changeant IP, ids et plages.</p>
+<pre><code>chmod 600 /etc/swanctl/conf.d/sites.conf
+systemctl enable --now strongswan
+swanctl --load-all
+swanctl --initiate --child net-tls
+swanctl --list-sas</code></pre>
+<div class="warn">Pas de tunnel : <code>journalctl -u strongswan -f</code>. Causes classiques : clé ou id différents, proposals différents, UDP 500/4500 ou ESP non autorisés dans Shorewall, plages qui se chevauchent.</div>
+</section>
+
+<section id="c-relay">
+<h2>Relais DHCP sur fw-mtp</h2>
+<div class="oral"><b>À l'oral :</b> le Discover est un broadcast, il ne traverse pas les VLAN. Le parefeu l'écoute sur chaque VLAN et le renvoie en unicast au serveur DHCP du VLAN 99, en indiquant de quel réseau il vient (giaddr). Le serveur choisit la bonne plage.</div>
+<h3>/etc/default/isc-dhcp-relay</h3>
+<pre><code>SERVERS="10.3.99.10"
+INTERFACES="enp0s9.10 enp0s9.20 enp0s9.30 enp0s9.40 enp0s9.50 enp0s9.60 enp0s9.99"
+OPTIONS=""</code></pre>
+<pre><code>systemctl restart isc-dhcp-relay
+systemctl status isc-dhcp-relay</code></pre>
+<p>Il faut lister aussi l'interface du VLAN 99 : c'est par elle que reviennent les réponses du serveur.</p>
+</section>
+
+<section id="c-dhcp">
+<h2>Serveur DHCP (dhcp-mtp, VLAN 99)</h2>
+<pre><code>apt install vlan isc-dhcp-server</code></pre>
+<h3>/etc/network/interfaces</h3>
+<pre><code>auto enp0s3
+iface enp0s3 inet manual
+
+auto enp0s3.99
+iface enp0s3.99 inet static
+    address 10.3.99.10/24
+    gateway 10.3.99.254</code></pre>
+<h3>/etc/default/isc-dhcp-server</h3>
+<pre><code>INTERFACESv4="enp0s3.99"</code></pre>
+<h3>/etc/dhcp/dhcpd.conf</h3>
+<pre><code>option domain-name "mtp.entreprise.lan";
+option domain-name-servers 10.10.0.1;
+default-lease-time 3600;
+max-lease-time 86400;
+authoritative;
+
+subnet 10.3.99.0 netmask 255.255.255.0 { }
+
+subnet 10.3.10.0 netmask 255.255.255.0 {
+    range 10.3.10.10 10.3.10.110;
+    option routers 10.3.10.254;
+}
+subnet 10.3.20.0 netmask 255.255.255.0 {
+    range 10.3.20.10 10.3.20.110;
+    option routers 10.3.20.254;
+}
+subnet 10.3.30.0 netmask 255.255.255.0 {
+    range 10.3.30.10 10.3.30.110;
+    option routers 10.3.30.254;
+}
+subnet 10.3.40.0 netmask 255.255.255.0 {
+    range 10.3.40.10 10.3.40.110;
+    option routers 10.3.40.254;
+}
+subnet 10.3.50.0 netmask 255.255.255.0 {
+    range 10.3.50.10 10.3.50.200;
+    option routers 10.3.50.254;
+}
+subnet 10.3.60.0 netmask 255.255.255.0 {
+    range 10.3.60.10 10.3.60.200;
+    option routers 10.3.60.254;
+    option domain-name-servers 1.1.1.1;
+}</code></pre>
+<p>Le subnet 10.3.99.0 vide est obligatoire : c'est le réseau sur lequel le serveur écoute.</p>
+<p>DNS : celui de l'école (ou du sujet). La policy <code>loc net ACCEPT</code> laisse passer les requêtes.</p>
+<pre><code>systemctl restart isc-dhcp-server</code></pre>
+</section>
+
+<section id="c-client">
+<h2>Postes dans un VLAN</h2>
+<h3>poste-admin (VLAN 10)</h3>
+<pre><code>apt install vlan
+echo 8021q >> /etc/modules
+modprobe 8021q</code></pre>
+<pre><code>auto enp0s3
+iface enp0s3 inet manual
+
+auto enp0s3.10
+iface enp0s3.10 inet dhcp</code></pre>
+<p>poste-invite : pareil avec <code>enp0s3.60</code>. Dans la réalité, le switch met le port en access VLAN 10 et le poste ne sait rien ; ici la VM étiquette elle-même.</p>
+</section>
+
+<section id="c-voip">
+<h2>Téléphonie</h2>
+<div class="oral"><b>À l'oral :</b> un seul IPBX, l'Asterisk de Toulouse. Les téléphones de Montpellier sont dans le VLAN voix 40, ils s'enregistrent sur l'Asterisk de Toulouse à travers le tunnel IPsec, en SIP (5060), et la voix passe en RTP (UDP). QoS : VLAN voix prioritaire, marquage DSCP EF, objectif latence &lt; 150 ms, gigue &lt; 30 ms, perte &lt; 1 %. Téléphones alimentés en PoE.</div>
+<p>asterisk sur <code>tls-lan</code>, IP <code>10.1.99.20/24</code>, gateway <code>10.1.99.254</code>. Config : voir l'onglet TP, partie Asterisk. Un poste de Montpellier = compte 6001, un poste de Toulouse = 6002.</p>
+<h3>QoS (si demandé)</h3>
+<p>Asterisk marque la voix en DSCP EF : dans <code>pjsip.conf</code>, sur chaque endpoint, <code>tos_audio=ef</code> et <code>tos_signaling=cs3</code>. En mode tunnel, le marquage est recopié sur le paquet ESP, donc le parefeu peut prioriser même chiffré :</p>
+<pre><code>tc qdisc add dev enp0s8 root handle 1: prio
+tc filter add dev enp0s8 parent 1: protocol ip u32 match ip tos 0xb8 0xfc flowid 1:1
+tc -s qdisc show dev enp0s8</code></pre>
+<p>La bande 1:1 est la plus prioritaire : les paquets marqués EF (voix) partent avant le reste.</p>
+</section>
+
+<section id="c-sup">
+<h2>Supervision des 3 sites</h2>
+<div class="oral"><b>À l'oral :</b> Nagios au siège (Toulouse, VLAN serveurs) supervise les 3 parefeux et les serveurs à travers les tunnels. Il alerte si un tunnel tombe. Munin pour les graphes (bande passante des liens, CPU). SNMP v3 pour les switchs et bornes Wi-Fi (chiffré, pas de communauté en clair comme v2c). Logs centralisés en Syslog.</div>
+<pre><code>define host {
+    use        linux-server
+    host_name  fw-mtp
+    address    10.3.99.254
+}
+define host {
+    use        linux-server
+    host_name  dhcp-mtp
+    address    10.3.99.10
+    parents    fw-mtp
+}
+define service {
+    use                  generic-service
+    host_name            fw-mtp
+    service_description  Tunnel IPsec (ping LAN distant)
+    check_command        check_ping!100.0,20%!500.0,60%
+}</code></pre>
+<p><code>parents</code> : si fw-mtp tombe, Nagios marque dhcp-mtp UNREACHABLE au lieu de DOWN (pas d'avalanche d'alertes).</p>
+</section>
+
+<section id="c-tests">
+<h2>Tests</h2>
+<div class="tw"><table>
+<tr><th>Je vérifie que</th><th>Où</th><th>Commande</th><th>Résultat attendu</th></tr>
+<tr><td>Sous-interfaces VLAN</td><td>fw-mtp</td><td><code>ip -br a</code></td><td>enp0s9.10 à .99 UP avec leur .254</td></tr>
+<tr><td>Trames taguées</td><td>fw-mtp</td><td><code>tcpdump -eni enp0s9 vlan</code></td><td>vlan 10, vlan 60…</td></tr>
+<tr><td>Relais DHCP</td><td>poste-admin</td><td><code>ip a</code></td><td>10.3.10.x</td></tr>
+<tr><td>Relais en unicast</td><td>dhcp-mtp</td><td><code>tcpdump -ni enp0s3.99 port 67</code></td><td>paquets venant de 10.3.99.254</td></tr>
+<tr><td>Bonne passerelle</td><td>poste-admin</td><td><code>ip r</code></td><td>default via 10.3.10.254</td></tr>
+<tr><td>Tunnel monté</td><td>fw-mtp</td><td><code>swanctl --list-sas</code></td><td>ESTABLISHED, net-tls INSTALLED</td></tr>
+<tr><td>Inter-sites</td><td>poste-admin</td><td><code>ping 10.1.99.20</code></td><td>asterisk de Toulouse répond</td></tr>
+<tr><td>Chiffré sur le WAN</td><td>fw-mtp</td><td><code>tcpdump -ni enp0s8</code></td><td>seulement ESP, pas d'ICMP en clair</td></tr>
+<tr><td>Compteurs IPsec</td><td>fw-mtp</td><td><code>ip -s xfrm state</code></td><td>octets qui augmentent</td></tr>
+<tr><td>Invités isolés</td><td>poste-invite</td><td><code>ping 10.3.10.254</code> et <code>ping 10.1.99.20</code></td><td>refusés</td></tr>
+<tr><td>Invités sortent</td><td>poste-invite</td><td><code>ping 1.1.1.1</code></td><td>répond (si l'école laisse passer le ping)</td></tr>
+<tr><td>Téléphone enregistré</td><td>asterisk</td><td><code>asterisk -rx "pjsip show contacts"</code></td><td>6001 Avail, IP en 10.3.40.x</td></tr>
+<tr><td>Refus journalisés</td><td>fw-mtp</td><td><code>shorewall show log</code></td><td>lignes inv2loc REJECT</td></tr>
+</table></div>
+</section>
+
+<section id="c-oral">
+<h2>Oral du cas</h2>
+<div class="tw"><table>
+<tr><th>Question</th><th>Réponse courte</th></tr>
+<tr><td>Besoins</td><td>Relier Montpellier aux 2 sites de façon sûre, séparer les services, téléphonie commune, Wi-Fi invités sans accès interne, supervision.</td></tr>
+<tr><td>Adressage</td><td>1 site = 1 /16 (10.1, 10.2, 10.3), 1 VLAN = 1 /24, 3e octet = numéro de VLAN, passerelle .254. Pas de chevauchement, sinon IPsec ne peut pas router.</td></tr>
+<tr><td>Interconnexion</td><td>IPsec site à site en maillage, IKEv2 + ESP, clé partagée (en vrai : certificats).</td></tr>
+<tr><td>Sécurité</td><td>Refus par défaut, zones par groupe, invités vers Internet uniquement, serveurs dans le VLAN 99, DMZ pour ce qui est exposé, 802.1X + RADIUS adossé à l'AD sur les prises et le Wi-Fi employés, logs.</td></tr>
+<tr><td>Téléphonie</td><td>VLAN voix 40, Asterisk de Toulouse, SIP + RTP via IPsec, QoS, PoE.</td></tr>
+<tr><td>Supervision</td><td>Nagios (UP/DOWN, alertes), Munin (graphes), SNMP v3, Syslog centralisé.</td></tr>
+<tr><td>Limites de la maquette</td><td>1 seul parefeu par site (idéal : 2, défense en profondeur), clé partagée au lieu de certificats, switch simulé par le réseau interne VirtualBox.</td></tr>
+</table></div>
+</section>
+</div>
+</main>
+<script>
+(function(){
+  var tabs=[].slice.call(document.querySelectorAll('[role=tab]'));
+  function show(id,push){
+    tabs.forEach(function(t){var on=t.getAttribute('aria-controls')===id;t.setAttribute('aria-selected',on);document.getElementById(t.getAttribute('aria-controls')).hidden=!on});
+    if(push)history.replaceState(null,'','#'+id);
+  }
+  tabs.forEach(function(t){t.addEventListener('click',function(){show(t.getAttribute('aria-controls'),true);window.scrollTo(0,0)})});
+  function fromHash(){
+    var h=location.hash.slice(1);if(!h)return;
+    var el=document.getElementById(h);if(!el)return;
+    var pane=el.closest('.pane');if(pane)show(pane.id,false);
+    if(el!==pane)el.scrollIntoView();
+  }
+  window.addEventListener('hashchange',fromHash);fromHash();
+  document.querySelectorAll('pre').forEach(function(pre){
+    var w=document.createElement('div');w.className='blk';pre.parentNode.insertBefore(w,pre);w.appendChild(pre);
+    var b=document.createElement('button');b.className='cp';b.type='button';b.textContent='Copier';w.appendChild(b);
+    b.addEventListener('click',function(){
+      var txt=pre.innerText.replace(/\n$/,'');
+      var done=function(){b.textContent='Copié';setTimeout(function(){b.textContent='Copier'},1400)};
+      if(navigator.clipboard&&window.isSecureContext){navigator.clipboard.writeText(txt).then(done)}
+      else{var ta=document.createElement('textarea');ta.value=txt;document.body.appendChild(ta);ta.select();document.execCommand('copy');ta.remove();done()}
+    });
+  });
+})();
+</script>
+</body>
+</html>
